@@ -899,3 +899,98 @@ def test_remover_candidato_auditoria():
     finally:
         edital.delete()
 
+
+def test_pos_estagio_status_e_carga_horaria_no_documento():
+    """Valida atualização de Status Conclusão (AJAX e lote), Carga Horária nos documentos e ajustes visuais."""
+    import io
+    import django
+    import os
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "core.settings")
+    django.setup()
+
+    import docx
+    from django.test import Client
+    from estagios.models import Edital, Oportunidade, Candidato, Resultado
+
+    edital = Edital.objects.create(titulo="Edital Teste Pós-Estágio", semestre="2027.1", ano=2027, status="CLASSIFICADO")
+    try:
+        op = Oportunidade.objects.create(
+            edital=edital, codigo_opcao="1", professor="Prof Teste", local="Ambulatório Teste",
+            periodo="Jan/2027", vagas_totais=2, ciclos_permitidos="clinico", semestres_permitidos="5,6,7,8"
+        )
+        c1 = Candidato.objects.create(
+            edital=edital, matricula="202309740011", nome="Aluno Um Teste",
+            crg_oficial=9.0, status_auditoria="VERDE", auditado_pelo_diretor=True, op1="1", semestre=7, ciclo="clinico"
+        )
+        c2 = Candidato.objects.create(
+            edital=edital, matricula="202309740022", nome="Aluno Dois Teste",
+            crg_oficial=8.5, status_auditoria="VERDE", auditado_pelo_diretor=True, op1="1", semestre=7, ciclo="clinico"
+        )
+        r1 = Resultado.objects.create(edital=edital, candidato=c1, oportunidade=op, status="APROVADO", carga_horaria_horas=36)
+        r2 = Resultado.objects.create(edital=edital, candidato=c2, oportunidade=op, status="APROVADO", carga_horaria_horas=36)
+
+        client = Client()
+
+        # 1. Verifica textos e z-index nos templates renderizados
+        res_final = client.get(f"/edital/{edital.id}/resultado/")
+        html_final = res_final.content.decode("utf-8")
+        assert res_final.status_code == 200
+        assert 'id="menu-exportacoes"' in html_final
+        assert "z-30" in html_final
+
+        res_freq = client.get(f"/edital/{edital.id}/pos-estagio/")
+        html_freq = res_freq.content.decode("utf-8")
+        assert res_freq.status_code == 200
+        assert "Homologar Todos como 100%" not in html_freq
+        assert "Homologar Todos" in html_freq
+        assert 'id="menu-frequencia-acoes"' in html_freq
+
+        # 2. Atualização individual via AJAX: Pendente -> APTO + Carga Horária 60h (sem alterar r2)
+        res_apto = client.post(
+            f"/edital/{edital.id}/pos-estagio/salvar/",
+            {f"status_{r1.id}": "APTO", f"carga_{r1.id}": "60"},
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+        assert res_apto.status_code == 200
+        payload = res_apto.json()
+        assert payload["ok"] is True
+        assert payload["aptos_count"] == 1
+        assert payload["pendentes_count"] == 1
+        assert payload["rows"][str(r1.id)]["status_conclusao"] == "APTO"
+        assert payload["rows"][str(r1.id)]["carga_horaria_horas"] == 60
+
+        r1.refresh_from_db()
+        r2.refresh_from_db()
+        assert r1.status_conclusao == "APTO"
+        assert r1.carga_horaria_horas == 60
+        assert r2.status_conclusao == "PENDENTE"
+
+        # 3. Confirma que Carga Horária alterada reflete no Certificado (.docx) e na Folha Diária (.pdf)
+        res_docx = client.get(f"/resultado/{r1.id}/certificado/")
+        assert res_docx.status_code == 200
+        doc = docx.Document(io.BytesIO(b"".join(res_docx.streaming_content)))
+        doc_text = " ".join(p.text for p in doc.paragraphs)
+        assert "60 horas" in doc_text
+
+        res_pdf = client.get(f"/resultado/{r1.id}/folha-frequencia/")
+        assert res_pdf.status_code == 200
+        assert b"%PDF" in b"".join(res_pdf.streaming_content)[:20]
+
+        # 4. Atualização individual via AJAX: APTO -> REPROVADO
+        res_rep = client.post(
+            f"/edital/{edital.id}/pos-estagio/salvar/",
+            {f"status_{r1.id}": "REPROVADO", f"carga_{r1.id}": "60"},
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+        assert res_rep.status_code == 200
+        payload_rep = res_rep.json()
+        assert payload_rep["reprovados_count"] == 1
+        assert payload_rep["rows"][str(r1.id)]["status_conclusao"] == "REPROVADO"
+
+        r1.refresh_from_db()
+        assert r1.status_conclusao == "REPROVADO"
+        assert r1.concluiu_estagio is False
+    finally:
+        edital.delete()
+
+

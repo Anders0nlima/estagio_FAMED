@@ -21,8 +21,8 @@
         </div>
 
         <!-- Ações do Cabeçalho com Dropdown Unificado -->
-        <div class="flex items-center space-x-2.5">
-            <a href="{% url 'resultado_final' edital.id %}" class="bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold px-3.5 py-2 rounded-xl border border-slate-300 shadow-2xs transition flex items-center space-x-1.5 cursor-pointer">
+        <div class="flex items-center space-x-2.5 shrink-0">
+            <a href="{% url 'resultado_final' edital.id %}" class="bg-white hover:bg-slate-50 text-slate-700 font-semibold px-3.5 py-2.5 rounded-xl border border-slate-300 shadow-2xs transition flex items-center space-x-1.5 text-xs whitespace-nowrap cursor-pointer">
                 <span>← Ver Classificação</span>
             </a>
 
@@ -31,10 +31,10 @@
                 <button 
                     type="button" 
                     onclick="toggleFreqDropdown(event)"
-                    class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#086419] hover:bg-[#00420c] text-white text-xs font-bold rounded-xl shadow-md transition focus:outline-none focus:ring-2 focus:ring-[#086419] cursor-pointer"
+                    class="bg-[#086419] hover:bg-[#00420c] text-white font-bold px-4 py-2.5 rounded-xl shadow-md transition flex items-center space-x-1.5 text-xs whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-[#086419] cursor-pointer"
                 >
                     <span>Ações & Exportações</span>
-                    <svg class="h-3.5 w-3.5 text-white/80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg class="h-3.5 w-3.5 text-white/90 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                     </svg>
                 </button>
@@ -42,24 +42,36 @@
                 <!-- Menu Dropdown Suspenso -->
                 <div 
                     id="menu-frequencia-acoes" 
-                    class="hidden absolute right-0 z-50 mt-1.5 w-64 origin-top-right rounded-2xl bg-white shadow-2xl ring-1 ring-black/5 border border-slate-200 p-2 focus:outline-none text-left max-h-96 overflow-y-auto"
+                    class="hidden absolute left-0 md:left-auto md:right-0 z-30 mt-1.5 w-64 origin-top-left md:origin-top-right rounded-xl bg-white shadow-xl border border-slate-200 p-1.5 focus:outline-none text-left max-h-96 overflow-y-auto"
                 >
                     <!-- Bloco 1: Gestão de Frequência -->
                     <div class="px-3 pt-1.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                         Coleta de Frequência
                     </div>
                     <div class="space-y-0.5">
-                        <a href="{% url 'exportar_planilha_frequencia' edital.id %}" class="flex items-center px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 rounded-lg transition-colors">
+                        <a href="{% url 'exportar_planilha_frequencia' edital.id %}" class="flex items-center px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 rounded-lg transition-colors">
+                            <svg class="w-4 h-4 mr-2.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
                             <span>Planilha Pré-Preenchida (.xlsx)</span>
                         </a>
-                        <a href="{% url 'baixar_folhas_frequencia_zip' edital.id %}" class="flex items-center px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 rounded-lg transition-colors">
+                        <a href="{% url 'baixar_folhas_frequencia_zip' edital.id %}" class="flex items-center px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 rounded-lg transition-colors">
+                            <svg class="w-4 h-4 mr-2.5 text-rose-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                            </svg>
                             <span>Folhas de Presença Diária (.ZIP)</span>
                         </a>
-                        <button type="button" onclick="fecharFreqDropdown(); document.getElementById('modal-upload-freq').classList.remove('hidden')" class="w-full text-left flex items-center px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 rounded-lg transition-colors cursor-pointer">
+                        <button type="button" onclick="fecharFreqDropdown(); document.getElementById('modal-upload-freq').classList.remove('hidden')" class="w-full text-left flex items-center px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 rounded-lg transition-colors cursor-pointer">
+                            <svg class="w-4 h-4 mr-2.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                            </svg>
                             <span>Importar Planilha Preenchida</span>
                         </button>
-                        <button type="button" onclick="fecharFreqDropdown(); document.getElementById('modal-marcar-todos').classList.remove('hidden')" class="w-full text-left flex items-center px-3 py-2 text-xs font-medium text-[#086419] hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer">
-                            <span>Homologar Todos como 100%</span>
+                        <button type="button" onclick="fecharFreqDropdown(); document.getElementById('modal-marcar-todos').classList.remove('hidden')" class="w-full text-left flex items-center px-3 py-2 text-xs font-semibold text-[#086419] hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer">
+                            <svg class="w-4 h-4 mr-2.5 text-[#086419] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span>Homologar Todos</span>
                         </button>
                     </div>
 
@@ -71,12 +83,12 @@
                         Certificação & Conclusão
                     </div>
                     <div class="space-y-0.5">
-                        <a href="{% url 'baixar_certificados_zip' edital.id %}" class="flex items-center px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 rounded-lg transition-colors">
+                        <a href="{% url 'baixar_certificados_zip' edital.id %}" class="flex items-center px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 rounded-lg transition-colors">
+                            <svg class="w-4 h-4 mr-2.5 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
                             <span>Baixar Certificados em Word (.ZIP)</span>
                         </a>
-                        <button type="button" onclick="fecharFreqDropdown(); document.getElementById('modal-email').classList.remove('hidden')" class="w-full text-left flex items-center px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 rounded-lg transition-colors cursor-pointer">
-                            <span>Disparar Certificados por E-mail</span>
-                        </button>
                     </div>
                 </div>
             </div>
@@ -84,7 +96,7 @@
     </div>
 
     <!-- Indicadores de Status Pós-Estágio -->
-    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
             <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold block">Aprovados no Edital</span>
             <span class="text-2xl font-bold text-slate-800">{{ total_aprovados }}</span>
@@ -93,26 +105,20 @@
 
         <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
             <span class="text-[11px] uppercase tracking-wider text-emerald-600 font-bold block">Aptos (&ge; 75%)</span>
-            <span class="text-2xl font-bold text-emerald-700">{{ aptos_count }}</span>
+            <span id="kpi-aptos-count" class="text-2xl font-bold text-emerald-700">{{ aptos_count }}</span>
             <span class="text-[10px] text-emerald-600 block">Com direito a certificado</span>
         </div>
 
         <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
             <span class="text-[11px] uppercase tracking-wider text-rose-600 font-bold block">Frequência Insuficiente</span>
-            <span class="text-2xl font-bold text-rose-700">{{ reprovados_count }}</span>
+            <span id="kpi-reprovados-count" class="text-2xl font-bold text-rose-700">{{ reprovados_count }}</span>
             <span class="text-[10px] text-rose-500 block">&lt; 75% ou desistentes</span>
         </div>
 
         <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
             <span class="text-[11px] uppercase tracking-wider text-amber-600 font-bold block">Aguardando Lançamento</span>
-            <span class="text-2xl font-bold text-amber-700">{{ pendentes_count }}</span>
+            <span id="kpi-pendentes-count" class="text-2xl font-bold text-amber-700">{{ pendentes_count }}</span>
             <span class="text-[10px] text-amber-500 block">Pendentes de avaliação</span>
-        </div>
-
-        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
-            <span class="text-[11px] uppercase tracking-wider text-blue-600 font-bold block">E-mails Processados</span>
-            <span class="text-2xl font-bold text-blue-700">{{ emails_enviados_count }}</span>
-            <span class="text-[10px] text-blue-500 block">Certificados entregues</span>
         </div>
     </div>
 
@@ -206,6 +212,7 @@
                                         min="1" 
                                         max="500" 
                                         value="{{ r.carga_horaria_horas|default:36 }}" 
+                                        onchange="salvarLinhaPosEstagio({{ r.id }})"
                                         class="w-16 px-2 py-1.5 text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#086419] focus:border-[#086419] text-center"
                                         title="Carga horária a constar no certificado do discente (editável)"
                                     >
@@ -218,6 +225,7 @@
                                 <select 
                                     name="status_{{ r.id }}" 
                                     id="status-select-{{ r.id }}"
+                                    onchange="salvarLinhaPosEstagio({{ r.id }})"
                                     class="w-full px-2.5 py-1.5 text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#086419] focus:border-[#086419]"
                                 >
                                     <option value="APTO" {% if r.status_conclusao == 'APTO' %}selected{% endif %}>Apto</option>
@@ -227,7 +235,7 @@
                             </td>
 
                             <!-- Situação / Justificativa Atual -->
-                            <td class="px-6 py-3.5">
+                            <td class="px-6 py-3.5" id="situacao-cell-{{ r.id }}">
                                 {% if r.status_conclusao == 'APTO' %}
                                 <div class="flex flex-col">
                                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-[#00420c] border border-emerald-200 w-max">
@@ -250,9 +258,9 @@
                                 </span>
                                 {% endif %}
 
-                                {% if r.email_enviado %}
+                                {% if r.certificado_gerado_em %}
                                 <span class="inline-flex items-center text-[10px] text-[#086419] font-medium mt-1">
-                                    E-mail enviado
+                                    Certificado emitido
                                 </span>
                                 {% endif %}
                             </td>
@@ -263,6 +271,7 @@
                                 <a 
                                     href="{% url 'baixar_folha_frequencia_individual' r.id %}" 
                                     target="_blank" 
+                                    onclick="return abrirComSalvamentoPendente(event, {{ r.id }})"
                                     class="inline-flex items-center px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-700 font-medium text-xs rounded-lg border border-slate-300 shadow-2xs transition"
                                     title="Baixar Lista de Frequência Diária oficial pré-preenchida em PDF"
                                 >
@@ -270,9 +279,11 @@
                                 </a>
 
                                 <!-- Certificado Oficial Editável em Word (.docx) -->
+                                <span id="cert-action-{{ r.id }}" class="inline-block">
                                 {% if r.concluiu_estagio %}
                                 <a 
                                     href="{% url 'baixar_certificado_individual' r.id %}" 
+                                    onclick="return abrirComSalvamentoPendente(event, {{ r.id }})"
                                     class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-blue-800 font-semibold text-xs rounded-lg border border-blue-200 shadow-2xs transition"
                                     title="Baixar Certificado Oficial Editável em Word (.docx)"
                                 >
@@ -284,6 +295,7 @@
                                 {% else %}
                                 <span class="text-[11px] text-slate-400 italic">Certificado pendente</span>
                                 {% endif %}
+                                </span>
                             </td>
                         </tr>
                         {% endfor %}
@@ -350,14 +362,14 @@
     </div>
 </div>
 
-<!-- MODAL 2: Homologar Todos como 100% -->
+<!-- MODAL 2: Homologar Todos -->
 <div id="modal-marcar-todos" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
         <div class="flex items-center space-x-3 text-[#086419] mb-3">
-            <h3 class="text-base font-bold text-slate-900">Homologar 100% em Lote</h3>
+            <h3 class="text-base font-bold text-slate-900">Homologar Todos em Lote</h3>
         </div>
         <p class="text-xs text-slate-600 leading-relaxed">
-            Deseja marcar todos os <b>{{ total_aprovados }}</b> alunos aprovados deste edital com <b>100% de frequência</b> e status <b>Apto</b>? 
+            Deseja marcar todos os <b>{{ total_aprovados }}</b> alunos aprovados deste edital com status <b>Apto</b>? 
             Esta ação pode ser ajustada individualmente depois caso algum aluno tenha faltado.
         </p>
         <form method="POST" action="{% url 'marcar_todos_aptos' edital.id %}" class="flex justify-end space-x-2 mt-6">
@@ -366,60 +378,8 @@
                 Cancelar
             </button>
             <button type="submit" class="bg-[#086419] hover:bg-[#00420c] text-white px-5 py-2 text-xs font-semibold rounded-xl shadow transition cursor-pointer">
-                Confirmar 100% para Todos
+                Confirmar para Todos
             </button>
-        </form>
-    </div>
-</div>
-
-<!-- MODAL 3: Disparo de Certificados por E-mail -->
-<div id="modal-email" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-            <h3 class="text-base font-bold text-slate-900">
-                Envio de Certificados por E-mail
-            </h3>
-            <button onclick="document.getElementById('modal-email').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 font-bold text-lg cursor-pointer">
-                &times;
-            </button>
-        </div>
-
-        <form method="POST" action="{% url 'enviar_certificados_email' edital.id %}" class="space-y-4 mt-4">
-            {% csrf_token %}
-
-            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900">
-                <p class="font-bold">Destinatários Válidos:</p>
-                <p class="mt-0.5">O sistema disparará o e-mail <b>exclusivamente para os {{ aptos_count }} alunos homologados como Aptos (&ge; 75%)</b>. Alunos reprovados ou pendentes não receberão mensagem.</p>
-            </div>
-
-            {% if modo_simulacao %}
-            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">
-                <p class="font-bold">Proteção Ativa contra Spams e Vazamentos:</p>
-                <p class="mt-0.5">O sistema está configurado em <b>modo seguro de simulação local</b>. Os e-mails e anexos em PDF serão salvos localmente na pasta <code class="bg-amber-100 px-1 py-0.5 rounded font-mono">media/emails_simulados/</code> para auditoria e teste, sem trafegar pela internet.</p>
-            </div>
-            {% endif %}
-
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">
-                    Redirecionar todos os e-mails para um e-mail de teste (Opcional):
-                </label>
-                <input 
-                    type="email" 
-                    name="email_teste" 
-                    placeholder="ex: diretor.famed@ufpa.br (deixe vazio para manter destinatário real)" 
-                    class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#086419] focus:border-[#086419] font-mono"
-                >
-                <span class="text-[10px] text-slate-400 mt-1 block">Útil para testar o recebimento em uma caixa postal específica.</span>
-            </div>
-
-            <div class="flex justify-end space-x-2 pt-2">
-                <button type="button" onclick="document.getElementById('modal-email').classList.add('hidden')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">
-                    Cancelar
-                </button>
-                <button type="submit" class="bg-[#086419] hover:bg-[#00420c] text-white px-5 py-2 text-xs font-semibold rounded-xl shadow transition flex items-center space-x-1.5 cursor-pointer">
-                    <span>Confirmar e Disparar Certificados</span>
-                </button>
-            </div>
         </form>
     </div>
 </div>
@@ -446,6 +406,135 @@ document.addEventListener('click', function(e) {
         fecharFreqDropdown();
     }
 });
+
+window.addEventListener('scroll', function() {
+    const menu = document.getElementById('menu-frequencia-acoes');
+    const container = document.getElementById('dropdown-frequencia-container');
+    if (menu && !menu.classList.contains('hidden') && container) {
+        if (container.getBoundingClientRect().bottom < 72) {
+            fecharFreqDropdown();
+        }
+    }
+});
+
+const salvamentosEmCurso = {};
+
+function renderSituacaoBadge(cell, info) {
+    if (!cell || !info) return;
+    let html = '';
+    if (info.status_conclusao === 'APTO') {
+        html += '<div class="flex flex-col">' +
+            '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-[#00420c] border border-emerald-200 w-max">' +
+                '<span class="h-1.5 w-1.5 rounded-full bg-emerald-600 shrink-0"></span>' +
+                '<span>Concluído (Apto)</span>' +
+            '</span>';
+        if (info.certificado_codigo) {
+            html += `<span class="text-[10px] text-slate-400 font-mono mt-0.5">Cód: ${info.certificado_codigo}</span>`;
+        }
+        html += '</div>';
+    } else if (info.status_conclusao === 'REPROVADO') {
+        html += '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200 w-max">' +
+            '<span class="h-1.5 w-1.5 rounded-full bg-rose-600 shrink-0"></span>' +
+            '<span>Não Concluído</span>' +
+        '</span>';
+    } else {
+        html += '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-medium bg-amber-100 text-amber-800 border border-amber-200 w-max">' +
+            '<span class="h-1.5 w-1.5 rounded-full bg-amber-600 shrink-0"></span>' +
+            '<span>Pendente</span>' +
+        '</span>';
+    }
+    if (info.certificado_gerado_em) {
+        html += '<span class="inline-flex items-center text-[10px] text-[#086419] font-medium mt-1">Certificado emitido</span>';
+    }
+    cell.innerHTML = html;
+}
+
+function renderCertificadoAcao(container, rId, info) {
+    if (!container || !info) return;
+    if (info.concluiu_estagio) {
+        container.innerHTML = `<a href="${info.certificado_url}" onclick="return abrirComSalvamentoPendente(event, ${rId})" class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-blue-800 font-semibold text-xs rounded-lg border border-blue-200 shadow-2xs transition" title="Baixar Certificado Oficial Editável em Word (.docx)">` +
+            '<svg class="w-3.5 h-3.5 text-blue-700" fill="currentColor" viewBox="0 0 24 24">' +
+                '<path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>' +
+            '</svg>' +
+            '<span>Certificado (.docx)</span>' +
+        '</a>';
+    } else {
+        container.innerHTML = '<span class="text-[11px] text-slate-400 italic">Certificado pendente</span>';
+    }
+}
+
+function salvarLinhaPosEstagio(rId) {
+    const form = document.getElementById('form-frequencias');
+    const selectEl = document.getElementById(`status-select-${rId}`);
+    const cargaEl = document.getElementById(`carga-input-${rId}`);
+    if (!form || !selectEl || !cargaEl) return Promise.resolve();
+
+    const csrfInput = form.querySelector('input[name="csrfmiddlewaretoken"]');
+    const body = new URLSearchParams();
+    if (csrfInput) body.append('csrfmiddlewaretoken', csrfInput.value);
+    body.append(`status_${rId}`, selectEl.value);
+    body.append(`carga_${rId}`, cargaEl.value);
+
+    const reqPromise = fetch(form.action, {
+        method: 'POST',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+        },
+        body: body.toString(),
+    })
+    .then(function(resp) {
+        if (!resp.ok) throw new Error('Falha ao salvar alteração');
+        return resp.json();
+    })
+    .then(function(data) {
+        if (!data || !data.ok) return;
+        const info = data.rows && data.rows[String(rId)];
+        if (info) {
+            selectEl.value = info.status_conclusao;
+            if (info.carga_horaria_horas) {
+                cargaEl.value = info.carga_horaria_horas;
+                cargaEl.defaultValue = String(info.carga_horaria_horas);
+            }
+            renderSituacaoBadge(document.getElementById(`situacao-cell-${rId}`), info);
+            renderCertificadoAcao(document.getElementById(`cert-action-${rId}`), rId, info);
+        }
+        const aptosEl = document.getElementById('kpi-aptos-count');
+        const repEl = document.getElementById('kpi-reprovados-count');
+        const pendEl = document.getElementById('kpi-pendentes-count');
+        if (aptosEl) aptosEl.textContent = data.aptos_count;
+        if (repEl) repEl.textContent = data.reprovados_count;
+        if (pendEl) pendEl.textContent = data.pendentes_count;
+    })
+    .finally(function() {
+        if (salvamentosEmCurso[rId] === reqPromise) {
+            delete salvamentosEmCurso[rId];
+        }
+    });
+
+    salvamentosEmCurso[rId] = reqPromise;
+    return reqPromise;
+}
+
+function abrirComSalvamentoPendente(event, rId) {
+    const link = event.currentTarget;
+    const cargaEl = document.getElementById(`carga-input-${rId}`);
+    const precisaSalvarCarga = cargaEl && cargaEl.value !== cargaEl.defaultValue;
+    const pendente = salvamentosEmCurso[rId];
+    if (!pendente && !precisaSalvarCarga) return true;
+
+    event.preventDefault();
+    const promessa = pendente || salvarLinhaPosEstagio(rId);
+    promessa.then(function() {
+        if (cargaEl) cargaEl.defaultValue = cargaEl.value;
+        if (link.target === '_blank') {
+            window.open(link.href, '_blank');
+        } else {
+            window.location.href = link.href;
+        }
+    });
+    return false;
+}
 
 function filtrarFrequencias(termo) {
     const busca = termo.toLowerCase().trim();

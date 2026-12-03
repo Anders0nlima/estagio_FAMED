@@ -30,5 +30,4 @@ urlpatterns = [
     path('resultado/<int:resultado_id>/folha-frequencia/', views.baixar_folha_frequencia_individual_view, name='baixar_folha_frequencia_individual'),
     path('edital/<int:edital_id>/pos-estagio/certificados/zip/', views.baixar_certificados_zip_view, name='baixar_certificados_zip'),
     path('edital/<int:edital_id>/pos-estagio/folhas-frequencia/zip/', views.baixar_folhas_frequencia_zip_view, name='baixar_folhas_frequencia_zip'),
-    path('edital/<int:edital_id>/pos-estagio/certificados/email/', views.enviar_certificados_email_view, name='enviar_certificados_email'),
 ]

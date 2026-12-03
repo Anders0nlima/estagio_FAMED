@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
-from django.http import HttpResponse, FileResponse, Http404
+from django.http import HttpResponse, FileResponse, Http404, JsonResponse
+from django.urls import reverse
 from django.conf import settings
 import os
 
@@ -27,7 +28,6 @@ from .services import (
     gerar_zip_certificados_word,
     gerar_certificado_individual_pdf,
     gerar_zip_certificados,
-    disparar_certificados_email,
     gerar_folha_frequencia_individual_pdf,
     gerar_zip_folhas_frequencia,
 )
@@ -499,7 +499,6 @@ def frequencia_certificados_view(request, edital_id):
     aptos_count = sum(1 for r in aprovados_qs if r.status_conclusao == 'APTO')
     reprovados_count = sum(1 for r in aprovados_qs if r.status_conclusao == 'REPROVADO')
     pendentes_count = sum(1 for r in aprovados_qs if r.status_conclusao == 'PENDENTE')
-    emails_enviados_count = aprovados_qs.filter(email_enviado=True).count()
 
     # Agrupa por oportunidade/professor
     grupos_professores = []
@@ -515,9 +514,6 @@ def frequencia_certificados_view(request, edital_id):
                 'alocados': alocados_op,
             })
 
-    modo_simulacao = 'filebased' in settings.EMAIL_BACKEND
-    pasta_simulacao = str(settings.EMAIL_FILE_PATH)
-
     return render(request, 'estagios/frequencia_certificados.html', {
         'edital': edital,
         'grupos_professores': grupos_professores,
@@ -525,9 +521,6 @@ def frequencia_certificados_view(request, edital_id):
         'aptos_count': aptos_count,
         'reprovados_count': reprovados_count,
         'pendentes_count': pendentes_count,
-        'emails_enviados_count': emails_enviados_count,
-        'modo_simulacao': modo_simulacao,
-        'pasta_simulacao': pasta_simulacao,
     })
 
 @login_required
@@ -536,16 +529,38 @@ def salvar_frequencia_view(request, edital_id):
     edital = get_object_or_404(Edital, id=edital_id)
     if request.method == 'POST':
         total = salvar_frequencias_em_lote(edital, request.POST)
+        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            aprovados = list(Resultado.objects.filter(edital=edital, status='APROVADO'))
+            rows = {}
+            for r in aprovados:
+                rid = str(r.id)
+                if f"status_{rid}" in request.POST or f"carga_{rid}" in request.POST or f"freq_{rid}" in request.POST:
+                    rows[rid] = {
+                        'status_conclusao': r.status_conclusao,
+                        'concluiu_estagio': r.concluiu_estagio,
+                        'carga_horaria_horas': r.carga_horaria_horas,
+                        'certificado_codigo': r.certificado_codigo or '',
+                        'certificado_gerado_em': bool(r.certificado_gerado_em),
+                        'certificado_url': reverse('baixar_certificado_individual', args=[r.id]),
+                    }
+            return JsonResponse({
+                'ok': True,
+                'total': total,
+                'aptos_count': sum(1 for r in aprovados if r.status_conclusao == 'APTO'),
+                'reprovados_count': sum(1 for r in aprovados if r.status_conclusao == 'REPROVADO'),
+                'pendentes_count': sum(1 for r in aprovados if r.status_conclusao == 'PENDENTE'),
+                'rows': rows,
+            })
         messages.success(request, f"Cargas horárias, frequências e status atualizados com sucesso ({total} alunos processados)!")
     return redirect('frequencia_certificados', edital_id=edital.id)
 
 @login_required
 def marcar_todos_aptos_view(request, edital_id):
-    """Atalho rápido para marcar 100% de presença para todos os aprovados."""
+    """Atalho rápido para homologar todos os alunos aprovados como aptos."""
     edital = get_object_or_404(Edital, id=edital_id)
     if request.method == 'POST':
         qtd = marcar_todos_aptos(edital)
-        messages.success(request, f"Todos os {qtd} alunos aprovados foram homologados com 100% de frequência (Aptos)!")
+        messages.success(request, f"Todos os {qtd} alunos aprovados foram homologados como Aptos!")
     return redirect('frequencia_certificados', edital_id=edital.id)
 
 @login_required
@@ -646,35 +661,6 @@ def baixar_certificados_zip_view(request, edital_id):
     if os.path.exists(zip_path):
         return FileResponse(open(zip_path, 'rb'), content_type='application/zip', filename=zip_filename)
     raise Http404("Erro ao gerar o arquivo ZIP de certificados.")
-
-@login_required
-def enviar_certificados_email_view(request, edital_id):
-    """Dispara os certificados por e-mail para todos os alunos concluintes."""
-    edital = get_object_or_404(Edital, id=edital_id)
-    if request.method == 'POST':
-        concluintes_count = Resultado.objects.filter(edital=edital, status='APROVADO', concluiu_estagio=True).count()
-        if concluintes_count == 0:
-            messages.warning(request, "Nenhum aluno concluinte (Apto) registrado para envio de certificados.")
-            return redirect('frequencia_certificados', edital_id=edital.id)
-
-        email_teste = request.POST.get('email_teste', '').strip() or None
-        res = disparar_certificados_email(edital, email_teste_destino=email_teste)
-
-        if res['modo_simulacao']:
-            messages.success(
-                request,
-                f"🛡️ Simulação Concluída: {res['enviados_sucesso']} e-mails com certificados foram gerados e armazenados com segurança "
-                f"na pasta local 'media/emails_simulados/'. Nenhum e-mail real foi enviado aos estudantes."
-            )
-        else:
-            messages.success(
-                request,
-                f"✉️ Sucesso: {res['enviados_sucesso']} certificados foram despachados com sucesso via servidor SMTP institucional!"
-            )
-
-        if res['erros']:
-            messages.error(request, f"Atenção: Ocorreram erros no envio para {len(res['erros'])} discentes.")
-    return redirect('frequencia_certificados', edital_id=edital.id)
 
 
 @login_required

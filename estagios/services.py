@@ -16,7 +16,6 @@ from typing import Dict, List, Tuple, Any, Optional
 import pandas as pd
 from django.conf import settings
 from django.utils import timezone
-from django.core.mail import EmailMultiAlternatives
 
 # ReportLab imports para Certificados e Relatórios
 from reportlab.lib.pagesizes import A4, landscape
@@ -1082,6 +1081,9 @@ def salvar_frequencias_em_lote(edital: Edital, dados_frequencia: Dict[str, Any])
         status_key = f"status_{r_id}"
         freq_key = f"freq_{r_id}"
         carga_key = f"carga_{r_id}"
+
+        if status_key not in dados_frequencia and freq_key not in dados_frequencia and carga_key not in dados_frequencia:
+            continue
         
         status_val = str(dados_frequencia.get(status_key, '')).strip().upper()
         freq_val_raw = dados_frequencia.get(freq_key)
@@ -1107,31 +1109,32 @@ def salvar_frequencias_em_lote(edital: Edital, dados_frequencia: Dict[str, Any])
             except ValueError:
                 freq_val = None
 
-        if status_val == 'REPROVADO':
-            r.concluiu_estagio = False
-            r.frequencia_percentual = freq_val if freq_val is not None else 0.0
-            r.justificativa_frequencia = f"Reprovado: {f'Frequência insuficiente ({r.frequencia_percentual:.1f}% < 75%)' if freq_val is not None else 'Estágio não concluído ou frequência insuficiente.'}"
-        elif status_val == 'APTO':
-            r.concluiu_estagio = True
-            r.frequencia_percentual = freq_val if freq_val is not None else 100.0
-            r.justificativa_frequencia = f"Apto: Cumpriu estágio com sucesso{f' ({r.frequencia_percentual:.1f}%)' if freq_val is not None else '.'}"
-        elif status_val == 'PENDENTE':
-            r.concluiu_estagio = False
-            r.frequencia_percentual = None
-            r.justificativa_frequencia = "Estágio em andamento / Frequência pendente"
-        elif freq_val is not None:
-            if freq_val >= 75.0:
+        if status_key in dados_frequencia or freq_key in dados_frequencia:
+            if status_val == 'REPROVADO':
+                r.concluiu_estagio = False
+                r.frequencia_percentual = freq_val if freq_val is not None else 0.0
+                r.justificativa_frequencia = f"Reprovado: {f'Frequência insuficiente ({r.frequencia_percentual:.1f}% < 75%)' if freq_val is not None else 'Estágio não concluído ou frequência insuficiente.'}"
+            elif status_val == 'APTO':
                 r.concluiu_estagio = True
-                r.frequencia_percentual = freq_val
-                r.justificativa_frequencia = f"Apto: Cumpriu estágio com sucesso ({freq_val:.1f}%)."
+                r.frequencia_percentual = freq_val if freq_val is not None else 100.0
+                r.justificativa_frequencia = f"Apto: Cumpriu estágio com sucesso{f' ({r.frequencia_percentual:.1f}%)' if freq_val is not None else '.'}"
+            elif status_val == 'PENDENTE':
+                r.concluiu_estagio = False
+                r.frequencia_percentual = None
+                r.justificativa_frequencia = "Estágio em andamento / Frequência pendente"
+            elif freq_val is not None:
+                if freq_val >= 75.0:
+                    r.concluiu_estagio = True
+                    r.frequencia_percentual = freq_val
+                    r.justificativa_frequencia = f"Apto: Cumpriu estágio com sucesso ({freq_val:.1f}%)."
+                else:
+                    r.concluiu_estagio = False
+                    r.frequencia_percentual = freq_val
+                    r.justificativa_frequencia = f"Reprovado: Frequência insuficiente ({freq_val:.1f}% < 75%)."
             else:
                 r.concluiu_estagio = False
-                r.frequencia_percentual = freq_val
-                r.justificativa_frequencia = f"Reprovado: Frequência insuficiente ({freq_val:.1f}% < 75%)."
-        else:
-            r.concluiu_estagio = False
-            r.frequencia_percentual = None
-            r.justificativa_frequencia = "Estágio em andamento / Frequência pendente"
+                r.frequencia_percentual = None
+                r.justificativa_frequencia = "Estágio em andamento / Frequência pendente"
         
         r.save()
         total += 1
@@ -1691,129 +1694,7 @@ def gerar_zip_folhas_frequencia(edital: Edital, zip_output_path: str) -> str:
 
 
 # =============================================================================
-# 5. DISPARO DE CERTIFICADOS POR E-MAIL (COM SIMULAÇÃO SEGURA)
-# =============================================================================
-
-def disparar_certificados_email(edital: Edital, email_teste_destino: Optional[str] = None) -> Dict[str, Any]:
-    """
-    Envia os certificados individuais por e-mail para todos os alunos concluintes (Aptos).
-    Em ambiente de desenvolvimento/teste, grava na pasta 'media/emails_simulados/' sem disparar na internet.
-    """
-    concluintes = Resultado.objects.filter(edital=edital, status='APROVADO', concluiu_estagio=True).select_related('candidato', 'oportunidade')
-
-    pasta_cert = os.path.join(settings.MEDIA_ROOT, f"certificados_edital_{edital.id}")
-    os.makedirs(pasta_cert, exist_ok=True)
-
-    # Pasta de simulação para desenvolvimento
-    os.makedirs(settings.EMAIL_FILE_PATH, exist_ok=True)
-
-    total_aptos = concluintes.count()
-    enviados_sucesso = 0
-    erros = []
-    logs_disparo = []
-
-    remetente = settings.DEFAULT_FROM_EMAIL
-
-    for r in concluintes:
-        c = r.candidato
-        op = r.oportunidade
-
-        # Define destinatário real ou de teste
-        destinatario = email_teste_destino if email_teste_destino else c.email
-
-        # Gera o Certificado se ainda não existir
-        safe_name = re.sub(r'\W+', '_', c.nome)
-        pdf_filename = f"Certificado_{c.matricula}_{safe_name}.pdf"
-        pdf_path = os.path.join(pasta_cert, pdf_filename)
-        if not os.path.exists(pdf_path):
-            gerar_certificado_individual_pdf(r, pdf_path)
-
-        assunto = f"[FAMED/UFPA] Certificado de Conclusão do Estágio de Férias - {c.nome}"
-
-        corpo_texto = (
-            f"Prezado(a) discente {c.nome},\n\n"
-            f"Parabéns pela conclusão com êxito do estágio de férias da Faculdade de Medicina da UFPA!\n\n"
-            f"Serviço: {op.local}\n"
-            f"Docente Supervisor(a): {op.professor}\n"
-            f"Carga Horária: {r.carga_horaria_horas} horas\n"
-            f"Código de Autenticidade: {r.certificado_codigo}\n\n"
-            f"Segue em anexo o seu Certificado de Conclusão oficial em formato PDF.\n\n"
-            f"Atenciosamente,\n"
-            f"Direção da Faculdade de Medicina - FAMED / ICM\n"
-            f"Universidade Federal do Pará (UFPA)"
-        )
-
-        corpo_html = f"""
-        <div style="font-family: Arial, sans-serif; color: #2D3748; line-height: 1.6; max-width: 600px; margin: auto; border: 1px solid #E2E8F0; border-radius: 12px; padding: 24px;">
-            <div style="text-align: center; border-bottom: 2px solid #1A365D; padding-bottom: 12px; margin-bottom: 16px;">
-                <h2 style="color: #1A365D; margin: 0; font-size: 18px;">UNIVERSIDADE FEDERAL DO PARÁ</h2>
-                <h3 style="color: #4A5568; margin: 4px 0 0 0; font-size: 14px;">FACULDADE DE MEDICINA - FAMED/UFPA</h3>
-                <p style="color: #718096; margin: 2px 0 0 0; font-size: 12px;">Programa de Estágio de Férias e Extracurricular</p>
-            </div>
-            
-            <p>Prezado(a) discente <b>{c.nome}</b>,</p>
-            <p>É com grande satisfação que parabenizamos você pela conclusão do estágio de férias com aproveitamento e assiduidade satisfatória!</p>
-            
-            <div style="background-color: #F7FAFC; border-left: 4px solid #1A365D; padding: 12px 16px; margin: 16px 0; border-radius: 4px;">
-                <p style="margin: 4px 0;"><b>Local do Estágio:</b> {op.local}</p>
-                <p style="margin: 4px 0;"><b>Docente Supervisor(a):</b> {op.professor}</p>
-                <p style="margin: 4px 0;"><b>Carga Horária:</b> {r.carga_horaria_horas} horas</p>
-                <p style="margin: 4px 0;"><b>Código de Autenticidade:</b> <code style="background-color: #EDF2F7; padding: 2px 6px; border-radius: 4px; color: #1A365D;">{r.certificado_codigo}</code></p>
-            </div>
-
-            <p>O seu <b>Certificado de Conclusão oficial em PDF</b> encontra-se anexado a este e-mail.</p>
-            <p style="font-size: 12px; color: #718096;">Guarde este documento com segurança para comprovação curricular e processos seletivos de residência médica.</p>
-
-            <hr style="border: 0; border-top: 1px solid #E2E8F0; margin: 20px 0;">
-            <p style="font-size: 12px; color: #718096; text-align: center;">
-                Direção da Faculdade de Medicina - FAMED / ICM • Universidade Federal do Pará
-            </p>
-        </div>
-        """
-
-        try:
-            msg = EmailMultiAlternatives(
-                subject=assunto,
-                body=corpo_texto,
-                from_email=remetente,
-                to=[destinatario]
-            )
-            msg.attach_alternative(corpo_html, "text/html")
-            
-            # Anexa o Certificado em PDF
-            if os.path.exists(pdf_path):
-                with open(pdf_path, 'rb') as f_pdf:
-                    msg.attach(pdf_filename, f_pdf.read(), 'application/pdf')
-
-            msg.send(fail_silently=False)
-
-            r.email_enviado = True
-            r.email_enviado_em = timezone.now()
-            r.email_log = f"Certificado enviado para {destinatario} em {r.email_enviado_em.strftime('%d/%m/%Y %H:%M')}"
-            r.save()
-
-            enviados_sucesso += 1
-            logs_disparo.append({
-                'aluno': c.nome,
-                'email': destinatario,
-                'status': 'Enviado com Sucesso',
-                'codigo': r.certificado_codigo,
-                'anexo': pdf_filename,
-            })
-        except Exception as e:
-            erros.append({'aluno': c.nome, 'erro': str(e)})
-
-    return {
-        'total_aptos': total_aptos,
-        'enviados_sucesso': enviados_sucesso,
-        'erros': erros,
-        'logs': logs_disparo,
-        'modo_simulacao': 'filebased' in settings.EMAIL_BACKEND,
-    }
-
-
-# =============================================================================
-# 6. EXPORTAÇÃO OFICIAL DO EDITAL (PDF E EXCEL)
+# 5. EXPORTAÇÃO OFICIAL DO EDITAL (PDF E EXCEL)
 # =============================================================================
 
 def gerar_pdf_oficial_edital(edital: Edital, output_path: str) -> str:

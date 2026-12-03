@@ -8,8 +8,9 @@
 *.xls
 *.csv
 
-# Documentos e Ofícios em PDF (dados pessoais de alunos e professores)
+# Documentos e Ofícios em PDF e Word (dados pessoais de alunos e professores)
 *.pdf
+*.docx
 
 # Arquivos compactados de exportação (certificados e listas)
 *.zip
