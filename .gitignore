@@ -39,6 +39,9 @@ __pycache__/
 build/
 develop-eggs/
 dist/
+dist_installer/
+*.spec
+packaging/famed.ico
 downloads/
 eggs/
 .eggs/
@@ -46,6 +49,9 @@ lib/
 lib64/
 parts/
 sdist/
+dist_installer/
+*.spec
+packaging/famed.ico
 var/
 wheels/
 share/python-wheels/

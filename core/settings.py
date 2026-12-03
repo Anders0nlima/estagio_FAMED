@@ -4,12 +4,23 @@ Django settings for core project.
 
 from pathlib import Path
 import os
+import sys
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+IS_FROZEN = getattr(sys, 'frozen', False)
+if IS_FROZEN:
+    BASE_DIR = Path(getattr(sys, '_MEIPASS', Path(sys.executable).resolve().parent))
+    DATA_DIR = Path(
+        os.environ.get('ESTAGIO_FAMED_DATA_DIR')
+        or (Path(os.environ.get('LOCALAPPDATA', str(Path.home()))) / 'EstagioFAMED')
+    )
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+else:
+    BASE_DIR = Path(__file__).resolve().parent.parent
+    DATA_DIR = BASE_DIR
 
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-famed-estagios-secret-key-2026-ufpa')
 
-DEBUG = os.environ.get('DEBUG', 'True') == 'True'
+DEBUG = os.environ.get('DEBUG', 'False' if IS_FROZEN else 'True') == 'True'
 
 ALLOWED_HOSTS = ['*']
 
@@ -85,7 +96,7 @@ else:
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'db.sqlite3',
+            'NAME': DATA_DIR / 'db.sqlite3',
         }
     }
 
@@ -109,9 +120,14 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [
     BASE_DIR / 'estagios' / 'static',
 ]
+WHITENOISE_USE_FINDERS = True
 
 MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_ROOT = DATA_DIR / 'media'
+MEDIA_ROOT.mkdir(parents=True, exist_ok=True)
+
+EXPORT_ROOT = (DATA_DIR / 'exportacoes') if IS_FROZEN else BASE_DIR
+EXPORT_ROOT.mkdir(parents=True, exist_ok=True)
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 

@@ -444,7 +444,9 @@ def resultado_final_view(request, edital_id):
 def exportar_pdf_view(request, edital_id):
     edital = get_object_or_404(Edital, id=edital_id)
     pdf_filename = f"Oficio_Selecao_Estagios_FAMED_{edital.semestre}.pdf"
-    pdf_path = os.path.join(settings.BASE_DIR, pdf_filename)
+    export_dir = getattr(settings, 'EXPORT_ROOT', settings.BASE_DIR)
+    os.makedirs(export_dir, exist_ok=True)
+    pdf_path = os.path.join(export_dir, pdf_filename)
     
     gerar_pdf_oficial_edital(edital, pdf_path)
     
@@ -456,7 +458,9 @@ def exportar_pdf_view(request, edital_id):
 def exportar_excel_view(request, edital_id):
     edital = get_object_or_404(Edital, id=edital_id)
     excel_filename = f"resultado_final_auditoria_{edital.semestre}.xlsx"
-    excel_path = os.path.join(settings.BASE_DIR, excel_filename)
+    export_dir = getattr(settings, 'EXPORT_ROOT', settings.BASE_DIR)
+    os.makedirs(export_dir, exist_ok=True)
+    excel_path = os.path.join(export_dir, excel_filename)
     
     gerar_excel_resultado_edital(edital, excel_path)
     
@@ -472,7 +476,9 @@ def exportar_excel_view(request, edital_id):
 def exportar_docx_view(request, edital_id):
     edital = get_object_or_404(Edital, id=edital_id)
     docx_filename = f"Oficio_Selecao_Estagios_FAMED_{edital.semestre}.docx"
-    docx_path = os.path.join(settings.BASE_DIR, docx_filename)
+    export_dir = getattr(settings, 'EXPORT_ROOT', settings.BASE_DIR)
+    os.makedirs(export_dir, exist_ok=True)
+    docx_path = os.path.join(export_dir, docx_filename)
     
     gerar_oficio_word_edital(edital, docx_path)
     
